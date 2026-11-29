@@ -246,14 +246,16 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
           {/* ── 2. 9 Districts Explorer (खण्ड ०१) ── */}
           <DistrictMapCards initialDistricts={apiDistricts} />
+          {/* First Ad: 1200 × 120 px */}
           <div suppressHydrationWarning className="scroll-reveal scroll-delay-100">
             <AdBanner placement="billboard-mid" page="home" />
           </div>
 
           {/* ── 2.5 Archives & Voices ── */}
           <FTArchivesAndVoices stories={topStories} />
+          {/* Second Ad: 1200 × 120 px (distinct slot from First Ad) */}
           <div suppressHydrationWarning className="scroll-reveal scroll-delay-100">
-            <AdBanner placement="bottom-strip" page="home" />
+            <AdBanner placement="home-mid-2" page="home" />
           </div>
 
           {/* ── 5. News & Most Read 1-5 (खण्ड ०४) ── */}
@@ -264,14 +266,16 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
           {/* ── 6. Opinion Section (खण्ड ०५) ── */}
           <FTOpinionSection opinions={opinionList} locale={lang as Locale} />
+          {/* Third Ad (Little Big): 1250 × 150 px (distinct slot) */}
           <div suppressHydrationWarning className="scroll-reveal scroll-delay-100">
-            <AdBanner placement="billboard-mid" page="home" />
+            <AdBanner placement="home-mid-3" page="home" />
           </div>
 
           {/* ── 8. Recent Video Reports (खण्ड ०७) & Photo Stories (खण्ड ०८) ── */}
           <VideoShorts videos={apiVideos} />
 
           <PhotoGallerySection photoStories={apiPhotos} />
+          {/* Fourth Ad: 1200 × 120 px (distinct slot) */}
           <div suppressHydrationWarning className="scroll-reveal scroll-delay-100">
             <AdBanner placement="bottom-strip" page="home" />
           </div>

@@ -158,8 +158,13 @@ export default function VideoContributionModal({
         payload.thumbnail =
           customThumbnail ||
           `https://img.youtube.com/vi/${extractedYtId}/hqdefault.jpg`;
-      } else if (youtubeInput) {
-        payload.youtube_id = youtubeInput;
+      } else if (youtubeInput.trim()) {
+        // Non-YouTube links (TikTok, Instagram, Facebook, MP4) belong in video_url
+        if (/^https?:\/\//i.test(youtubeInput.trim())) {
+          payload.video_url = youtubeInput.trim();
+        } else {
+          payload.youtube_id = youtubeInput.trim();
+        }
       }
 
       if (videoUrl) {
@@ -448,8 +453,8 @@ export default function VideoContributionModal({
                       <YoutubeIcon size={14} className="text-red-600" />
                       <span>
                         {locale === "ne"
-                          ? "YouTube लिङ्क वा भिडियो आइडी *"
-                          : "YouTube Link or Video ID *"}
+                          ? "भिडियो लिङ्क (YouTube, TikTok, Instagram, Facebook) *"
+                          : "Video Link (YouTube, TikTok, Instagram, Facebook) *"}
                       </span>
                     </span>
                     {extractedYtId && (
@@ -463,13 +468,13 @@ export default function VideoContributionModal({
                     required
                     value={youtubeInput}
                     onChange={(e) => setYoutubeInput(e.target.value)}
-                    placeholder="https://www.youtube.com/watch?v=... or https://youtube.com/shorts/..."
+                    placeholder="https://youtube.com/... | https://tiktok.com/... | https://instagram.com/reel/... | https://facebook.com/..."
                     className="w-full bg-surface border border-border p-2.5 text-xs sm:text-sm focus:outline-none focus:border-brand transition-colors rounded-none placeholder:text-muted-foreground/40 font-mono"
                   />
                   <p className="text-[11px] text-muted-foreground mt-1 font-sans">
                     {locale === "ne"
-                      ? "YouTube URL वा ११-अक्षरको भिडियो आइडी यहाँ टाँस्नुहोस्।"
-                      : "Paste any standard YouTube video URL, Shorts link, or 11-char Video ID."}
+                      ? "YouTube, TikTok, Instagram Reel, Facebook भिडियो लिङ्क वा सिधा MP4 URL यहाँ टाँस्नुहोस्।"
+                      : "Paste a YouTube, TikTok, Instagram Reel/Post, Facebook video link, or direct MP4 URL."}
                   </p>
                 </div>
 

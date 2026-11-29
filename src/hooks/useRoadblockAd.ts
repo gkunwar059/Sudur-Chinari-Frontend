@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect, useRef, useMemo } from "react";
-import { useSearchParams } from "next/navigation";
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useLanguage } from "@/context/LanguageContext";
 import { useBodyScrollLock } from "@/lib/scroll-lock";
+import { stripLocalePrefix } from "@/lib/i18n/paths";
 import { newsApi } from "@/lib/api";
 
 export interface PopupAdData {
@@ -17,8 +18,15 @@ export interface PopupAdData {
   is_active: boolean;
 }
 
+function isRoadblockRoute(pathname: string | null): boolean {
+  if (!pathname) return false;
+  const clean = stripLocalePrefix(pathname);
+  return clean === "/" || clean === "" || clean.startsWith("/article/");
+}
+
 export function useRoadblockAd() {
   const { locale } = useLanguage();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const forcePreview = useMemo(() => {
@@ -48,53 +56,67 @@ export function useRoadblockAd() {
   const [isHovered, setIsHovered] = useState(false);
 
   const timerRef = useRef<NodeJS.Timeout | null>(null);
-  const hasCheckedRef = useRef(false);
+  const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const lastTriggeredRouteRef = useRef<string | null>(null);
 
   const totalDuration = Math.max(1, adData?.duration_seconds || 6);
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     setIsClosing(true);
     if (timerRef.current) {
       clearInterval(timerRef.current);
       timerRef.current = null;
     }
-
-    if (adData && typeof window !== "undefined") {
-      try {
-        sessionStorage.setItem(`sudur_ad_seen_${adData.id}`, "true");
-      } catch {
-        // storage disabled or quota exceeded
-      }
+    if (closeTimeoutRef.current) {
+      clearTimeout(closeTimeoutRef.current);
     }
 
-    setTimeout(() => {
+    closeTimeoutRef.current = setTimeout(() => {
       setIsOpen(false);
       setIsClosing(false);
+      closeTimeoutRef.current = null;
     }, 200);
-  };
+  }, []);
 
+  // Trigger on every visit to Homepage or any Article page (no session suppression)
   useEffect(() => {
     if (!adData || !adData.image) {
       setIsOpen(false);
       return;
     }
 
-    if (hasCheckedRef.current && !forcePreview) return;
-    hasCheckedRef.current = true;
-
-    let alreadySeen = false;
-    try {
-      alreadySeen = !!sessionStorage.getItem(`sudur_ad_seen_${adData.id}`);
-    } catch {
-      alreadySeen = false;
-    }
-
-    if (!alreadySeen || forcePreview) {
-      setIsOpen(true);
+    const shouldShow = forcePreview || isRoadblockRoute(pathname);
+    if (!shouldShow) {
+      // Clear last triggered route when leaving roadblock routes so returning to
+      // homepage or opening another article always triggers the roadblock again.
+      lastTriggeredRouteRef.current = null;
+      setIsOpen(false);
       setIsClosing(false);
-      setCountdown(adData.duration_seconds || 6);
+      return;
     }
-  }, [adData, forcePreview]);
+
+    const routeKey = `${pathname || "/"}::${adData.id}::${forcePreview ? "1" : "0"}`;
+    if (lastTriggeredRouteRef.current === routeKey && !forcePreview) {
+      return;
+    }
+
+    lastTriggeredRouteRef.current = routeKey;
+    if (closeTimeoutRef.current) {
+      clearTimeout(closeTimeoutRef.current);
+      closeTimeoutRef.current = null;
+    }
+    setIsClosing(false);
+    setCountdown(totalDuration);
+    setIsOpen(true);
+  }, [adData, pathname, forcePreview, totalDuration]);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimeoutRef.current) {
+        clearTimeout(closeTimeoutRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!isOpen || isClosing || isHovered) return;

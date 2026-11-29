@@ -1,10 +1,5 @@
 "use client";
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useState,
-} from "react";
+import React, { createContext, useCallback, useContext, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { loginAction, registerAction, logoutAction } from "@/app/actions/auth";
 import toast from "react-hot-toast";

@@ -27,6 +27,7 @@ import LanguageSwitcher from "@/components/i18n/LanguageSwitcher";
 import { stripLocalePrefix } from "@/lib/i18n/paths";
 import { useBodyScrollLock } from "@/lib/scroll-lock";
 import AuthModal from "@/components/auth/AuthModal";
+import AdBanner from "@/components/common/AdBanner";
 import type { BilingualText, Category } from "@/types";
 
 interface NavItem {
@@ -122,7 +123,6 @@ export default function Header() {
     null,
   );
   const [isScrolled, setIsScrolled] = useState(false);
-  const isCompact = isScrolled && !searchOpen && !menuOpen;
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
 
@@ -253,222 +253,156 @@ export default function Header() {
   };
 
   return (
-    <header
-      className={cn(
-        // Keep flow dimensions stable: only transforms change during scrolling.
-        "sticky top-0 isolate border-b border-border [--header-collapse:0.5rem] sm:[--header-collapse:1rem] lg:[--header-collapse:1.25rem] transition-[translate,box-shadow] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[translate] motion-reduce:transition-none",
-        isCompact ? "-translate-y-[var(--header-collapse)]" : "translate-y-0",
-        isScrolled
-          ? "shadow-md bg-background/95"
-          : "shadow-[0_1px_3px_rgba(0,0,0,0.03)]",
-        menuOpen ? "z-[200]" : "z-50",
-      )}
-    >
-      {/* ── Shared background for header + menu bar ── */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-20 bg-background"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-      >
-        <Image
-          src="/images/header_banner.jpg"
-          alt="Sudurpashchim Mountain & River Landscape"
-          fill
-          sizes="100vw"
-          quality={80}
-          priority
-          className="object-cover object-[center_35%] opacity-40 dark:opacity-25"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-background/95 via-background/70 to-background/95" />
-        <div className="absolute inset-0 bg-gradient-to-r from-brand/10 via-transparent to-brand-secondary/10" />
-      </div>
-
-      {/* ── Top Bar: Logo & Utility Row ── */}
-      <div className={cn("container-editorial", searchOpen && "pb-2")}>
+    <>
+      {/* ── Top Masthead Bar: Taller Logo + Date underneath (Left) & 750×85 Desktop Ear Panel (Right) ── */}
+      <div className="relative isolate border-b border-border/70 bg-background">
         <div
-          className={cn(
-            "flex min-h-14 sm:min-h-16 lg:min-h-[4.25rem] items-center justify-between gap-2 sm:gap-4 min-w-0 transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-            isCompact ? "translate-y-[calc(var(--header-collapse)/2)]" : "translate-y-0",
-          )}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
         >
-          {/* Logo with Mountain Emblem */}
-          <Logo isScrolled={isCompact} />
-
-          {/* Right controls */}
-          <div className="flex items-center gap-1.5 sm:gap-4 text-sm shrink-0">
-            {/* Nepali / English Date */}
-            <span
-              suppressHydrationWarning
-              className="text-xs sm:text-sm text-muted-foreground font-medium hidden md:inline-block"
-            >
-              {mounted ? getDisplayDate() : ""}
-            </span>
-
-            {/* Language Switch: ने | EN */}
-            <LanguageSwitcher />
-
-            {/* User Profile / Login (Desktop) */}
-            {user ? (
-              <div className="hidden sm:flex items-center gap-3 ml-2">
-                <span className="text-sm font-semibold truncate max-w-[120px]">
-                  {user.username}
-                </span>
-                <button
-                  onClick={() => logout()}
-                  className="text-xs font-semibold text-muted-foreground hover:text-red-500 transition-colors"
-                >
-                  Logout
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setIsLoginModalOpen(true)}
-                className="hidden sm:flex items-center justify-center gap-1.5 px-4 py-1.5 bg-brand hover:bg-brand-dark text-white transition-colors cursor-pointer font-bold shadow-sm ml-1"
-              >
-                <User size={14} strokeWidth={2.5} />
-                <span className="text-xs">
-                  {locale === "ne" ? "लगइन" : "Login"}
-                </span>
-              </button>
-            )}
-
-            {/* Login Icon (Mobile) */}
-            {!user ? (
-              <button
-                type="button"
-                onClick={() => setIsLoginModalOpen(true)}
-                className="sm:hidden text-foreground hover:text-brand transition-colors p-2 min-h-[40px] flex items-center justify-center cursor-pointer"
-              >
-                <User size={18} strokeWidth={2} />
-              </button>
-            ) : (
-              <div ref={profileRef} className="relative sm:hidden">
-                <button
-                  type="button"
-                  onClick={() => setProfileOpen((open) => !open)}
-                  aria-label="Open profile"
-                  aria-expanded={profileOpen}
-                  className="flex items-center justify-center p-2 min-h-[40px] cursor-pointer"
-                >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-xs font-bold text-white">
-                    {(user.first_name || user.username || "U")
-                      .charAt(0)
-                      .toUpperCase()}
-                  </span>
-                </button>
-                <AnimatePresence>
-                  {profileOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.15 }}
-                      className="absolute right-0 top-full z-50 mt-2 w-64 rounded-xl border border-border bg-background p-4 shadow-xl"
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-white">
-                          {(user.first_name || user.username || "U")
-                            .charAt(0)
-                            .toUpperCase()}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-foreground">
-                            {user.first_name
-                              ? `${user.first_name} ${user.last_name || ""}`.trim()
-                              : user.username}
-                          </p>
-                          <p className="truncate text-xs text-muted-foreground">
-                            {user.email}
-                          </p>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setProfileOpen(false);
-                          logout();
-                        }}
-                        className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-border px-3 py-2 text-xs font-semibold text-muted-foreground hover:border-red-200 hover:bg-red-50 hover:text-red-500 transition-colors cursor-pointer dark:hover:bg-red-950/30"
-                      >
-                        <LogOut size={14} />
-                        {locale === "ne" ? "लगआउट" : "Logout"}
-                      </button>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            )}
-
-            {/* Theme Toggle (desktop) */}
-            <button
-              type="button"
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              aria-label="Toggle theme"
-              className="hidden sm:flex text-foreground hover:text-brand transition-colors p-2 min-h-[40px] min-w-[40px] items-center justify-center cursor-pointer rounded-full hover:bg-surface"
-            >
-              {mounted && theme === "dark" ? (
-                <Moon size={18} className="text-brand" />
-              ) : (
-                <Sun size={18} className="text-warning" />
-              )}
-            </button>
-
-            {/* Search Icon button */}
-            <button
-              type="button"
-              onClick={() => setSearchOpen(!searchOpen)}
-              aria-label="Search"
-              className="text-foreground hover:text-brand transition-colors p-2 min-h-[40px] min-w-[40px] flex items-center justify-center cursor-pointer"
-            >
-              <Search size={18} strokeWidth={2} />
-            </button>
-
-            {/* Mobile Menu Icon */}
-            <button
-              type="button"
-              onClick={() => setMenuOpen(!menuOpen)}
-              aria-label="Toggle menu"
-              className="xl:hidden text-foreground hover:text-brand transition-colors p-2 min-h-[40px] min-w-[40px] flex items-center justify-center cursor-pointer"
-            >
-              {menuOpen ? <X size={22} /> : <Menu size={22} />}
-            </button>
-          </div>
+          <Image
+            src="/images/header_banner.jpg"
+            alt="Sudurpashchim Mountain & River Landscape"
+            fill
+            sizes="100vw"
+            quality={80}
+            priority
+            className="object-cover object-[center_35%] opacity-40 dark:opacity-25"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/95 via-background/70 to-background/95" />
+          <div className="absolute inset-0 bg-gradient-to-r from-brand/10 via-transparent to-brand-secondary/10" />
         </div>
 
-        {/* Inline Search Bar when search button clicked */}
-        {searchOpen && (
-          <form
-            onSubmit={handleSearchSubmit}
-            className="relative max-w-xl mx-auto animate-fadeIn"
-          >
-            <input
-              autoFocus
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={tr("searchPlaceholder")}
-              className="w-full pl-10 pr-24 py-2.5 border border-border bg-background rounded-none text-sm focus:outline-none focus:border-brand shadow-xs"
-            />
-            <Search
-              size={16}
-              className="absolute left-3.5 top-3.5 text-gray-400"
-            />
-            <button
-              type="submit"
-              className="absolute right-1.5 top-1.5 bottom-1.5 px-3.5 bg-brand text-white text-xs font-semibold rounded-none hover:bg-brand-dark transition-colors cursor-pointer flex items-center"
-            >
-              {tr("search")}
-            </button>
-          </form>
-        )}
+        <div className="container-editorial py-3 sm:py-4 lg:py-4">
+          <div className="flex min-h-[76px] sm:min-h-[88px] lg:min-h-[104px] items-center justify-between gap-3 sm:gap-6 min-w-0">
+            {/* Left: Logo with Date directly underneath */}
+            <div className="flex flex-col items-start justify-center gap-1 shrink-0 min-w-0">
+              <Logo />
+              <span
+                suppressHydrationWarning
+                className="text-[11px] sm:text-xs text-muted-foreground font-medium tracking-wide leading-tight pl-0.5"
+              >
+                {mounted ? getDisplayDate() : ""}
+              </span>
+            </div>
+
+            {/* Right (Desktop lg+): 750 × 85 px Desktop Ear Panel Ad */}
+            <div className="hidden lg:flex flex-1 items-center justify-end min-w-0">
+              <AdBanner
+                placement="header-ear"
+                page="all"
+                className="!my-0 max-w-[750px]"
+              />
+            </div>
+
+            {/* Right (Mobile / Tablet < lg): Compact controls + Menu button */}
+            <div className="flex lg:hidden items-center gap-1 sm:gap-2 text-sm shrink-0">
+              <LanguageSwitcher />
+
+              {!user ? (
+                <button
+                  type="button"
+                  onClick={() => setIsLoginModalOpen(true)}
+                  aria-label={locale === "ne" ? "लगइन" : "Login"}
+                  className="text-foreground hover:text-brand transition-colors p-2 min-h-[40px] flex items-center justify-center cursor-pointer"
+                >
+                  <User size={18} strokeWidth={2} />
+                </button>
+              ) : (
+                <div ref={profileRef} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setProfileOpen((open) => !open)}
+                    aria-label="Open profile"
+                    aria-expanded={profileOpen}
+                    className="flex items-center justify-center p-1.5 min-h-[40px] cursor-pointer"
+                  >
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-xs font-bold text-white">
+                      {(user.first_name || user.username || "U")
+                        .charAt(0)
+                        .toUpperCase()}
+                    </span>
+                  </button>
+                  <AnimatePresence>
+                    {profileOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: -6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.15 }}
+                        className="absolute right-0 top-full z-50 mt-2 w-64 rounded-xl border border-border bg-background p-4 shadow-xl"
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-white">
+                            {(user.first_name || user.username || "U")
+                              .charAt(0)
+                              .toUpperCase()}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-foreground">
+                              {user.first_name
+                                ? `${user.first_name} ${user.last_name || ""}`.trim()
+                                : user.username}
+                            </p>
+                            <p className="truncate text-xs text-muted-foreground">
+                              {user.email}
+                            </p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setProfileOpen(false);
+                            logout();
+                          }}
+                          className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-border px-3 py-2 text-xs font-semibold text-muted-foreground hover:border-red-200 hover:bg-red-50 hover:text-red-500 transition-colors cursor-pointer dark:hover:bg-red-950/30"
+                        >
+                          <LogOut size={14} />
+                          {locale === "ne" ? "लगआउट" : "Logout"}
+                        </button>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                aria-label="Toggle theme"
+                className="hidden sm:flex text-foreground hover:text-brand transition-colors p-2 min-h-[40px] min-w-[40px] items-center justify-center cursor-pointer rounded-full hover:bg-surface"
+              >
+                {mounted && theme === "dark" ? (
+                  <Moon size={18} className="text-brand" />
+                ) : (
+                  <Sun size={18} className="text-warning" />
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSearchOpen(!searchOpen)}
+                aria-label="Search"
+                className="text-foreground hover:text-brand transition-colors p-2 min-h-[40px] min-w-[40px] flex items-center justify-center cursor-pointer"
+              >
+                <Search size={18} strokeWidth={2} />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setMenuOpen(!menuOpen)}
+                aria-label="Toggle menu"
+                className="text-foreground hover:text-brand transition-colors p-2 min-h-[40px] min-w-[40px] flex items-center justify-center cursor-pointer"
+              >
+                {menuOpen ? <X size={22} /> : <Menu size={22} />}
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* ── Bottom Row: Centered Editorial Category Navigation Bar (The Art Newspaper style) ── */}
-      <div
+      {/* ── Sticky Main Nav Bar: Navigation Links + Desktop Controls (Language, Login, Theme, Search) ── */}
+      <header
         ref={navigationRef}
         onMouseLeave={() => setOpenSubmenuKey(null)}
         onBlur={(event) => {
@@ -476,51 +410,149 @@ export default function Header() {
             setOpenSubmenuKey(null);
           }
         }}
-        className="border-t border-border bg-background/98 relative z-10"
+        className={cn(
+          "sticky top-0 isolate border-b border-border bg-background/98 backdrop-blur-xs transition-shadow duration-300",
+          isScrolled
+            ? "shadow-md bg-background/95"
+            : "shadow-[0_1px_3px_rgba(0,0,0,0.03)]",
+          menuOpen ? "z-[200]" : "z-50",
+        )}
       >
         <div className="container-editorial">
-          <div className="w-full overflow-x-auto no-scrollbar">
-            <nav
-              className="flex min-h-11 sm:min-h-12 items-center justify-start sm:justify-center flex-nowrap sm:flex-wrap gap-x-6 sm:gap-x-8 md:gap-x-10 lg:gap-x-12"
-              aria-label="Main"
-            >
-              {navItems.map((item) => {
-                const isActive = isNavItemActive(item, unprefixedPath);
-                const hasChildren = item.children.length > 0;
-                const isExpanded = stripItem?.key === item.key;
+          <div className="flex min-h-12 sm:min-h-[3.25rem] items-center justify-between gap-4 min-w-0">
+            {/* Primary Navigation Links */}
+            <div className="flex-1 min-w-0 overflow-x-auto no-scrollbar">
+              <nav
+                className="flex min-h-12 items-center justify-start flex-nowrap gap-x-5 sm:gap-x-7 lg:gap-x-8 xl:gap-x-10"
+                aria-label="Main"
+              >
+                {navItems.map((item) => {
+                  const isActive = isNavItemActive(item, unprefixedPath);
+                  const hasChildren = item.children.length > 0;
+                  const isExpanded = stripItem?.key === item.key;
 
-                return (
-                  <LocalizedLink
-                    key={item.key}
-                    id={`header-nav-${item.key}`}
-                    href={item.href}
-                    onMouseEnter={() => setOpenSubmenuKey(hasChildren ? item.key : null)}
-                    onFocus={() => setOpenSubmenuKey(hasChildren ? item.key : null)}
-                    onClick={() => setOpenSubmenuKey(null)}
-                    aria-expanded={hasChildren ? isExpanded : undefined}
-                    aria-controls={isExpanded ? `header-submenu-${item.key}` : undefined}
-                    className={cn(
-                      "relative inline-flex min-h-10 items-center text-[13.5px] sm:text-[14.5px] tracking-normal transition-colors whitespace-nowrap shrink-0 group",
-                      isActive
-                        ? "text-brand font-bold"
-                        : "text-foreground/80 hover:text-brand font-normal sm:font-medium",
-                    )}
-                  >
-                    <span>{t(item.label)}</span>
-                    {/* Thicker broadsheet active / hover border bottom in nav */}
-                    <span
+                  return (
+                    <LocalizedLink
+                      key={item.key}
+                      id={`header-nav-${item.key}`}
+                      href={item.href}
+                      onMouseEnter={() =>
+                        setOpenSubmenuKey(hasChildren ? item.key : null)
+                      }
+                      onFocus={() =>
+                        setOpenSubmenuKey(hasChildren ? item.key : null)
+                      }
+                      onClick={() => setOpenSubmenuKey(null)}
+                      aria-expanded={hasChildren ? isExpanded : undefined}
+                      aria-controls={
+                        isExpanded ? `header-submenu-${item.key}` : undefined
+                      }
                       className={cn(
-                        "absolute bottom-0.5 left-0 right-0 h-[3.5px] bg-brand rounded-none transition-all duration-200",
+                        "relative inline-flex min-h-12 items-center text-[13.5px] sm:text-[14.5px] tracking-normal transition-colors whitespace-nowrap shrink-0 group",
                         isActive
-                          ? "opacity-100 scale-x-100"
-                          : "opacity-0 scale-x-0 group-hover:opacity-60 group-hover:scale-x-100",
+                          ? "text-brand font-bold"
+                          : "text-foreground/85 hover:text-brand font-medium",
                       )}
-                    />
-                  </LocalizedLink>
-                );
-              })}
-            </nav>
+                    >
+                      <span>{t(item.label)}</span>
+                      <span
+                        className={cn(
+                          "absolute bottom-0 left-0 right-0 h-[3px] bg-brand rounded-none transition-all duration-200",
+                          isActive
+                            ? "opacity-100 scale-x-100"
+                            : "opacity-0 scale-x-0 group-hover:opacity-60 group-hover:scale-x-100",
+                        )}
+                      />
+                    </LocalizedLink>
+                  );
+                })}
+              </nav>
+            </div>
+
+            {/* Right Controls inside Main Nav Bar (Desktop lg+): ने|EN, Login, Theme, Search */}
+            <div className="hidden lg:flex items-center gap-2.5 text-sm shrink-0 pl-3 border-l border-border/70">
+              {/* Language Switch: ने | EN */}
+              <LanguageSwitcher />
+
+              {/* User Profile / Login */}
+              {user ? (
+                <div className="flex items-center gap-2.5 ml-1">
+                  <span className="text-sm font-semibold truncate max-w-[110px]">
+                    {user.username}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => logout()}
+                    className="text-xs font-semibold text-muted-foreground hover:text-red-500 transition-colors cursor-pointer"
+                  >
+                    Logout
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setIsLoginModalOpen(true)}
+                  className="flex items-center justify-center gap-1.5 px-3.5 py-1.5 bg-brand hover:bg-brand-dark text-white transition-colors cursor-pointer font-bold shadow-sm"
+                >
+                  <User size={14} strokeWidth={2.5} />
+                  <span className="text-xs">
+                    {locale === "ne" ? "लगइन" : "Login"}
+                  </span>
+                </button>
+              )}
+
+              {/* Theme Toggle */}
+              <button
+                type="button"
+                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                aria-label="Toggle theme"
+                className="flex text-foreground hover:text-brand transition-colors p-2 min-h-[38px] min-w-[38px] items-center justify-center cursor-pointer rounded-full hover:bg-surface"
+              >
+                {mounted && theme === "dark" ? (
+                  <Moon size={18} className="text-brand" />
+                ) : (
+                  <Sun size={18} className="text-warning" />
+                )}
+              </button>
+
+              {/* Search Icon button */}
+              <button
+                type="button"
+                onClick={() => setSearchOpen(!searchOpen)}
+                aria-label="Search"
+                className="flex text-foreground hover:text-brand transition-colors p-2 min-h-[38px] min-w-[38px] items-center justify-center cursor-pointer rounded-full hover:bg-surface"
+              >
+                <Search size={18} strokeWidth={2} />
+              </button>
+            </div>
           </div>
+
+          {/* Inline Search Bar when search button clicked */}
+          {searchOpen && (
+            <form
+              onSubmit={handleSearchSubmit}
+              className="relative max-w-xl mx-auto pb-3 animate-fadeIn"
+            >
+              <input
+                autoFocus
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={tr("searchPlaceholder")}
+                className="w-full pl-10 pr-24 py-2.5 border border-border bg-background rounded-none text-sm focus:outline-none focus:border-brand shadow-xs"
+              />
+              <Search
+                size={16}
+                className="absolute left-3.5 top-3.5 text-gray-400"
+              />
+              <button
+                type="submit"
+                className="absolute right-1.5 top-1.5 bottom-4.5 px-3.5 bg-brand text-white text-xs font-semibold rounded-none hover:bg-brand-dark transition-colors cursor-pointer flex items-center"
+              >
+                {tr("search")}
+              </button>
+            </form>
+          )}
         </div>
 
         {/* ── Sub-menu Strip: sub-categories with images (hover on desktop / active section) ── */}
@@ -573,7 +605,7 @@ export default function Header() {
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
+      </header>
 
       {/* ── Mobile Menu Sidebar ── */}
       {mounted &&
@@ -588,7 +620,7 @@ export default function Header() {
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.15 }}
                   onClick={() => setMenuOpen(false)}
-                  className="fixed inset-0 bg-black/45 z-[300] xl:hidden"
+                  className="fixed inset-0 bg-black/45 z-[300] lg:hidden"
                 />
 
                 {/* Sidebar */}
@@ -597,7 +629,7 @@ export default function Header() {
                   animate={{ x: 0 }}
                   exit={{ x: "100%" }}
                   transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                  className="fixed top-0 right-0 bottom-0 w-[280px] bg-background z-[301] xl:hidden shadow-2xl flex flex-col"
+                  className="fixed top-0 right-0 bottom-0 w-[280px] bg-background z-[301] lg:hidden shadow-2xl flex flex-col"
                 >
                   <div className="flex items-center justify-between p-4 border-b border-border">
                     <span className="font-bold text-lg text-foreground">Menu</span>
@@ -823,6 +855,6 @@ export default function Header() {
         isOpen={isLoginModalOpen}
         onClose={() => setIsLoginModalOpen(false)}
       />
-    </header>
+    </>
   );
 }

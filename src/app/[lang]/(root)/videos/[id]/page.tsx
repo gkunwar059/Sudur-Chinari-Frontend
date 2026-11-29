@@ -85,9 +85,9 @@ export default async function VideoDetailPage({ params }: Props) {
 
   return (
     <>
-      <main className="flex-1 mobile-safe-bottom bg-surface/50 py-8">
+      <main className="flex-1 mobile-safe-bottom bg-background py-6 sm:py-8">
         <div className="container-editorial">
-          <VideoPlayerView video={video} otherVideos={otherVideos} />
+          <VideoPlayerView key={video.id} video={video} otherVideos={otherVideos} />
           <AdBanner placement="billboard-mid" page="video" className="mt-10" />
         </div>
       </main>

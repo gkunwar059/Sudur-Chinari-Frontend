@@ -277,9 +277,9 @@ export default function FTLeadHero({
 
       {/* ── 3-Column Asymmetrical Broadsheet Grid ── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch mb-8">
-        {/* ── 1. LEFT & MIDDLE: Hero Banner (9 cols) ── */}
+        {/* ── 1. LEFT & MIDDLE: Hero Banner (8 cols) ── */}
         <div
-          className="lg:col-span-9 min-w-0 flex flex-col justify-end min-h-[460px] sm:h-[500px] lg:h-[550px] relative group overflow-hidden border border-border shadow-sm bg-black"
+          className="lg:col-span-8 min-w-0 flex flex-col justify-end min-h-[460px] sm:h-[500px] lg:h-[520px] relative group overflow-hidden border border-border shadow-sm bg-black"
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >
@@ -457,9 +457,15 @@ export default function FTLeadHero({
           </div>
         </div>
 
-        {/* ── 2. RIGHT COLUMN: Advertisement (3 cols) ── */}
-        <aside className="lg:col-span-3 min-w-0 flex flex-col h-full justify-center">
-          <AdBanner placement="sidebar" page="home" />
+        {/* ── 2. RIGHT COLUMN: Large Square Advertisement (4 cols) ── */}
+        <aside className="lg:col-span-4 min-w-0 flex flex-col h-full justify-center">
+          <AdBanner
+            placement="sidebar"
+            page="home"
+            className="!my-0"
+            containerClassName="w-full aspect-square max-w-[420px] lg:max-w-none mx-auto min-h-[320px] sm:min-h-[360px] lg:min-h-[390px]"
+            dimsOverride="400×400 / 350×350"
+          />
         </aside>
       </div>
       {/* ── Bottom Auto-Scrolling Horizontal Articles ── */}

@@ -20,7 +20,7 @@ import RelativeTime from "@/components/common/RelativeTime";
 import { newsApi } from "@/lib/api";
 import ArticleReactions from "./ArticleReactions";
 import ArticleComments from "./ArticleComments";
-import AdBanner from "@/components/common/AdBanner";
+import AdBanner, { type AdPlacement } from "@/components/common/AdBanner";
 import FTSectionDivider from "@/components/common/FTSectionDivider";
 
 interface ArticleContentProps {
@@ -110,6 +110,32 @@ export default function ArticleContent({
         "";
   const paragraphs = parseArticleParagraphs(currentContent);
 
+  // Distribute up to 3 distinct 900×100 in-article ads evenly between paragraphs before comments
+  const inArticleSlots = new Map<number, AdPlacement>();
+  if (paragraphs.length > 0) {
+    const inArticlePlacements: AdPlacement[] = [
+      "in-article",
+      "in-article-2",
+      "in-article-3",
+    ];
+    const slotCount = Math.min(3, paragraphs.length);
+    for (let slotIdx = 0; slotIdx < slotCount; slotIdx++) {
+      const targetIdx =
+        paragraphs.length <= 3
+          ? slotIdx
+          : Math.min(
+              paragraphs.length - 1,
+              Math.max(
+                slotIdx,
+                Math.floor(((slotIdx + 1) * paragraphs.length) / (slotCount + 1)) - 1,
+              ),
+            );
+      if (!inArticleSlots.has(targetIdx)) {
+        inArticleSlots.set(targetIdx, inArticlePlacements[slotIdx]);
+      }
+    }
+  }
+
   const handleCopyLink = async () => {
     try {
       const copyUrl = typeof window !== "undefined" ? window.location.href : articleUrl;
@@ -120,9 +146,12 @@ export default function ArticleContent({
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
-      {/* ── Main Article Column (8 cols) ── */}
-      <article className="lg:col-span-8 min-w-0">
+    <div className="space-y-6">
+      {/* ── Top Full-Width Article Banner (1200 × 120 px) ── */}
+      <AdBanner placement="article-top" page="article" className="!mt-0 !mb-6" />
+
+      {/* ── Article Header: Breadcrumb, Kickers, Title & Summary ── */}
+      <header className="w-full">
         {/* ── Broadsheet Breadcrumb ── */}
         <nav className="flex items-center gap-2 text-xs text-muted-foreground mb-4 flex-wrap font-sans">
           <Link href="/" className="hover:text-brand transition-colors">
@@ -172,14 +201,29 @@ export default function ArticleContent({
         </div>
 
         {/* ── Grand Headline in Broadsheet Devanagari Serif ── */}
-        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-headline text-foreground leading-[1.25] mb-4">
+        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-headline text-foreground leading-[1.25] mb-4 max-w-5xl">
           {t(article.title)}
         </h1>
 
-        {/* ── Standfirst / Editorial Deck (No Heavy Colored Left Bars) ── */}
-        <p className="text-lg sm:text-xl font-headline text-foreground leading-relaxed mb-6 font-normal">
-          {t(article.excerpt)}
-        </p>
+        {/* ── Standfirst / Editorial Summary ── */}
+        {t(article.excerpt) && (
+          <p className="text-lg sm:text-xl font-headline text-foreground/90 leading-relaxed mb-6 font-normal max-w-4xl">
+            {t(article.excerpt)}
+          </p>
+        )}
+
+        {/* ── Below-Summary Banner Ad (880 × 72 px) ── */}
+        <AdBanner
+          placement="article-below-summary"
+          page="article"
+          className="!my-6"
+        />
+      </header>
+
+      {/* ── Main 2-Column Body: Article Left (8 cols) + 3× Sidebar Ads & Popular Right (4 cols) ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+        {/* ── Main Article Column (8 cols) ── */}
+        <article className="lg:col-span-8 min-w-0">
 
         {/* ── Byline & Metadata Bar ── */}
         <div className="flex flex-wrap items-center justify-between gap-4 py-3.5 border-y border-border mb-6 text-xs sm:text-sm font-sans text-muted-foreground">
@@ -339,17 +383,20 @@ export default function ArticleContent({
             fontClasses[fontSizeIndex],
           )}
         >
-          {paragraphs.map((paragraph: string, i: number) => (
-            <div key={i} className="space-y-6">
-              <p dangerouslySetInnerHTML={{ __html: paragraph }} />
-              {/* Native In-Article Sponsored Placement */}
-              {i === 1 && (
-                <div className="my-8">
-                  <AdBanner placement="in-article" page="article" />
-                </div>
-              )}
-            </div>
-          ))}
+          {paragraphs.map((paragraph: string, i: number) => {
+            const slotPlacement = inArticleSlots.get(i);
+            return (
+              <div key={i} className="space-y-6">
+                <p dangerouslySetInnerHTML={{ __html: paragraph }} />
+                {/* Native In-Article Sponsored Placements (900 × 100 px, up to 3 before comments) */}
+                {slotPlacement && (
+                  <div className="my-8">
+                    <AdBanner placement={slotPlacement} page="article" />
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
 
         {/* ── Editorial Tags ── */}
@@ -469,15 +516,29 @@ export default function ArticleContent({
         )} */}
       </article>
 
-      {/* ── Sidebar Column (4 cols) ── */}
-      <aside className="flex min-w-0 flex-col gap-6 lg:col-span-4 lg:gap-4">
-        {/* Sidebar Advertisement */}
-        <div className="overflow-hidden border border-border bg-background">
-          <AdBanner placement="sidebar" page="article" />
+      {/* ── Sidebar Column (4 cols): 3× Stacked 320×220 Ads + Popular News ── */}
+      <aside className="flex min-w-0 flex-col gap-6 lg:col-span-4 lg:gap-5">
+        {/* Three Stacked Article Sidebar Ads (320 × 220 px each) */}
+        <div className="flex flex-col gap-5">
+          <AdBanner
+            placement="article-sidebar-1"
+            page="article"
+            className="!my-0"
+          />
+          <AdBanner
+            placement="article-sidebar-2"
+            page="article"
+            className="!my-0"
+          />
+          <AdBanner
+            placement="article-sidebar-3"
+            page="article"
+            className="!my-0"
+          />
         </div>
 
         {/* Popular News Card (Authentic Broadsheet Styling) */}
-        <div className="relative border border-border bg-background shadow-xs lg:top-32 lg:[@media(min-height:52rem)]:sticky">
+        <div className="relative border border-border bg-background shadow-xs lg:top-20 lg:[@media(min-height:52rem)]:sticky">
           {/* Top Hairline in Brand Green */}
           <div className="absolute top-0 left-0 right-0 h-[2px] bg-brand" />
 
@@ -517,6 +578,7 @@ export default function ArticleContent({
           </div>
         </div>
       </aside>
+      </div>
     </div>
   );
 }

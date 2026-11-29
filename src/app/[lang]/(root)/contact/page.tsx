@@ -292,7 +292,7 @@ export default function ContactPage() {
         initialPlacement="billboard-mid"
         initialPath="/contact"
         slotName={isNe ? "मुख्य ब्यानर (Billboard Mid)" : "Billboard Mid"}
-        slotDims="970×250 px (Mobile: 320×100 px)"
+        slotDims="1200×120 px"
       />
     </main>
   );

@@ -101,7 +101,9 @@ export default function VideoComments({ videoId }: VideoCommentsProps) {
       setIsAuthModalOpen(true);
       return;
     }
-    const currentComment = comments.find((c: any) => String(c.id) === String(id));
+    const currentComment = comments.find(
+      (c: any) => String(c.id) === String(id),
+    );
     const currentLiked =
       likedMap[id] !== undefined ? likedMap[id] : !!currentComment?.has_liked;
     const nextLiked = !currentLiked;
@@ -143,7 +145,7 @@ export default function VideoComments({ videoId }: VideoCommentsProps) {
             : `Comments (${comments.length})`
         }
         as="h3"
-        className="!my-0 mb-4"
+        className="!mt-0 !mb-5"
         icon={<MessageSquare size={16} className="text-brand shrink-0" />}
       />
 
@@ -151,7 +153,7 @@ export default function VideoComments({ videoId }: VideoCommentsProps) {
       {user ? (
         <form
           onSubmit={handleSubmit}
-          className="p-4 sm:p-5 rounded-xl border border-border bg-surface/50 space-y-3.5"
+          className="p-4 sm:p-5 border border-border bg-surface/50 space-y-3.5"
         >
           {/* Authenticated User Header */}
           <div className="flex items-center justify-between pb-3 border-b border-border/60 flex-wrap gap-2">
@@ -167,7 +169,9 @@ export default function VideoComments({ videoId }: VideoCommentsProps) {
               </div>
             </div>
             <span className="text-[11px] text-muted-foreground font-sans hidden sm:inline">
-              {locale === "ne" ? "सिधै प्रतिक्रिया पोस्ट हुँदैछ" : "Posting automatically"}
+              {locale === "ne"
+                ? "सिधै प्रतिक्रिया पोस्ट हुँदैछ"
+                : "Posting automatically"}
             </span>
           </div>
 
@@ -182,7 +186,7 @@ export default function VideoComments({ videoId }: VideoCommentsProps) {
                   ? "यस भिडियो सम्बन्धी आफ्नो विचार व्यक्त गर्नुहोस्..."
                   : "Share your thoughts on this video..."
               }
-              className="w-full px-3.5 py-2.5 text-sm border border-border bg-background focus:outline-none focus:border-brand rounded-lg resize-y transition-colors font-sans leading-relaxed"
+              className="w-full px-3.5 py-2.5 text-sm border border-border bg-background focus:outline-none focus:border-brand resize-y transition-colors font-sans leading-relaxed"
             />
           </div>
 
@@ -195,7 +199,7 @@ export default function VideoComments({ videoId }: VideoCommentsProps) {
             <button
               type="submit"
               disabled={postMutation.isPending || !content.trim()}
-              className="px-5 py-2 bg-brand hover:bg-brand/90 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-all disabled:opacity-50 cursor-pointer shadow-xs rounded-lg active:scale-95 ml-auto"
+              className="px-5 py-2 bg-brand hover:bg-brand-dark text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors disabled:opacity-50 cursor-pointer ml-auto"
             >
               {postMutation.isPending ? (
                 <>
@@ -205,7 +209,11 @@ export default function VideoComments({ videoId }: VideoCommentsProps) {
               ) : (
                 <>
                   <Send size={14} />
-                  <span>{locale === "ne" ? "प्रतिक्रिया पठाउनुहोस्" : "Post Comment"}</span>
+                  <span>
+                    {locale === "ne"
+                      ? "प्रतिक्रिया पठाउनुहोस्"
+                      : "Post Comment"}
+                  </span>
                 </>
               )}
             </button>
@@ -213,7 +221,7 @@ export default function VideoComments({ videoId }: VideoCommentsProps) {
         </form>
       ) : (
         /* Unauthenticated User Callout Card */
-        <div className="p-4 sm:p-5 rounded-xl border border-border bg-surface/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="p-4 sm:p-5 border border-border bg-surface/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-full bg-brand/10 border border-brand/20 text-brand flex items-center justify-center shrink-0">
               <UserCheck size={18} />
@@ -234,10 +242,12 @@ export default function VideoComments({ videoId }: VideoCommentsProps) {
           <button
             type="button"
             onClick={() => setIsAuthModalOpen(true)}
-            className="px-4 py-2.5 bg-brand hover:bg-brand/90 text-white text-xs sm:text-sm font-bold transition-all cursor-pointer shrink-0 flex items-center gap-2 shadow-xs rounded-lg active:scale-95 whitespace-nowrap self-stretch sm:self-auto justify-center"
+            className="px-4 py-2.5 bg-brand hover:bg-brand-dark text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer shrink-0 flex items-center gap-2 whitespace-nowrap self-stretch sm:self-auto justify-center"
           >
             <LogIn size={15} />
-            <span>{locale === "ne" ? "अहिले लगइन गर्नुहोस्" : "Sign In / Register"}</span>
+            <span>
+              {locale === "ne" ? "अहिले लगइन गर्नुहोस्" : "Sign In / Register"}
+            </span>
           </button>
         </div>
       )}
@@ -245,12 +255,15 @@ export default function VideoComments({ videoId }: VideoCommentsProps) {
       {/* ── Comments List ── */}
       {isLoading ? (
         <div className="space-y-3 py-2">
-          <div className="h-16 rounded-xl bg-surface skeleton-shimmer" />
-          <div className="h-16 rounded-xl bg-surface skeleton-shimmer" />
+          <div className="h-16 bg-surface skeleton-shimmer" />
+          <div className="h-16 bg-surface skeleton-shimmer" />
         </div>
       ) : comments.length === 0 ? (
-        <div className="text-center py-8 px-4 rounded-xl border border-dashed border-border/80 bg-surface/30">
-          <MessageSquare size={26} className="text-muted-foreground/40 mx-auto mb-2" />
+        <div className="text-center py-8 px-4 border border-dashed border-border/80 bg-surface/30">
+          <MessageSquare
+            size={26}
+            className="text-muted-foreground/40 mx-auto mb-2"
+          />
           <p className="text-sm font-bold text-foreground font-sans">
             {locale === "ne"
               ? "पहिलो प्रतिक्रिया लेखेर छलफल सुरु गर्नुहोस् !"
@@ -266,7 +279,13 @@ export default function VideoComments({ videoId }: VideoCommentsProps) {
                 : !!comment.has_liked;
             const delta =
               likedMap[comment.id] !== undefined
-                ? (likedMap[comment.id] ? (comment.has_liked ? 0 : 1) : (comment.has_liked ? -1 : 0))
+                ? likedMap[comment.id]
+                  ? comment.has_liked
+                    ? 0
+                    : 1
+                  : comment.has_liked
+                    ? -1
+                    : 0
                 : 0;
             const likeCount = Math.max(0, (comment.likes || 0) + delta);
             const author =
@@ -278,7 +297,7 @@ export default function VideoComments({ videoId }: VideoCommentsProps) {
             return (
               <div
                 key={comment.id}
-                className="p-4 sm:p-5 rounded-xl border border-border bg-surface/30 hover:bg-surface/60 transition-colors space-y-2.5"
+                className="p-4 sm:p-5 border border-border bg-surface/30 hover:bg-surface/60 transition-colors space-y-2.5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
